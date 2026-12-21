@@ -1,0 +1,69 @@
+# Example devrun.toml demonstrating DAG dependencies, probes, and structured JSON logs.
+[project]
+name = "devrun-demo"
+shutdown_timeout = "3s"
+log_buffer_lines = 5000
+
+[env]
+APP_ENV = "development"
+
+[processes.migrate]
+description = "Run database migrations before starting API"
+group = "infra"
+command = "echo '{\"level\":\"info\",\"msg\":\"running migrations\",\"env\":\"'\"$APP_ENV\"'\"}'; sleep 1; echo '{\"level\":\"info\",\"msg\":\"migrations applied\",\"count\":4}'"
+restart = "no"
+
+[processes.api]
+description = "Backend API server emitting structured JSON logs"
+group = "app"
+command = """
+echo '{"level":"info","msg":"API server listening","addr":"127.0.0.1:8080"}'
+i=0
+while true; do
+  sleep 2
+  i=$((i+1))
+  if [ $((i % 4)) -eq 0 ]; then
+    echo '{"level":"warn","msg":"slow query detected","duration_ms":380,"table":"orders"}'
+  else
+    echo '{"level":"info","msg":"request handled","method":"GET","path":"/api/health","status":200}'
+  fi
+done
+"""
+depends_on = { migrate = "completed" }
+restart = "on_failure"
+
+[processes.api.ready]
+log_regex = "API server listening"
+timeout = "10s"
+
+[processes.worker]
+description = "Background job worker"
+group = "app"
+command = """
+echo '[worker] Connected to queue'
+while true; do
+  sleep 3
+  echo '[worker] Processed batch of 12 jobs'
+done
+"""
+depends_on = { api = "healthy" }
+restart = "on_failure"
+
+[processes.web]
+description = "Frontend dev server"
+group = "app"
+command = """
+sleep 1
+echo 'VITE v6.0.0  ready in 210 ms'
+echo '  ➜  Local:   http://localhost:5173/'
+while true; do
+  sleep 5
+  echo '[vite] page reload src/App.tsx'
+done
+"""
+depends_on = { api = "healthy" }
+restart = "on_failure"
+
+[processes.web.ready]
+log_regex = "ready in \\d+ ms"
+timeout = "10s"

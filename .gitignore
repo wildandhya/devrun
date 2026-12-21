@@ -1,0 +1,6 @@
+/bin/
+*.log
+*.sock
+.DS_Store
+.env
+.env.local

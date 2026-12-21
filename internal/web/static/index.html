@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>devrun — Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">DEVRUN</span>
+      <span id="project-name" class="project-name">loading...</span>
+      <div id="summary-pills" class="summary-pills"></div>
+    </div>
+    <div class="topbar-right">
+      <button id="btn-restart-all" class="btn btn-secondary">Restart All</button>
+      <span id="conn-badge" class="conn-badge">Connecting...</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span>PROCESSES</span>
+        <button id="btn-all-logs" class="btn-chip">All Logs</button>
+      </div>
+      <div id="process-list" class="process-list"></div>
+    </aside>
+
+    <section class="content">
+      <nav class="tabs">
+        <button class="tab active" data-tab="logs">Live Logs</button>
+        <button class="tab" data-tab="dag">Dependency Graph</button>
+        <button class="tab" data-tab="waterfall">Startup Waterfall</button>
+      </nav>
+
+      <!-- Logs Tab -->
+      <div id="tab-logs" class="tab-panel active">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <span id="active-proc-title" class="proc-title">ALL PROCESSES</span>
+            <input id="search-input" type="text" placeholder="Filter logs (text or regex)..." />
+            <select id="level-select">
+              <option value="">Level: ALL</option>
+              <option value="debug">DEBUG+</option>
+              <option value="info">INFO+</option>
+              <option value="warn">WARN+</option>
+              <option value="error">ERROR</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <label class="toggle"><input id="chk-pretty" type="checkbox" checked /> Pretty JSON</label>
+            <label class="toggle"><input id="chk-follow" type="checkbox" checked /> Follow</label>
+            <button id="btn-clear-logs" class="btn btn-ghost">Clear</button>
+          </div>
+        </div>
+        <div id="log-container" class="log-container"></div>
+      </div>
+
+      <!-- DAG Tab -->
+      <div id="tab-dag" class="tab-panel">
+        <div class="panel-header">
+          <span>Process Dependency Graph (click any node to view logs)</span>
+        </div>
+        <div id="dag-container" class="dag-container"></div>
+      </div>
+
+      <!-- Waterfall Tab -->
+      <div id="tab-waterfall" class="tab-panel">
+        <div class="panel-header">
+          <span>Startup Waterfall Timeline</span>
+          <div class="legend">
+            <span><i class="swatch wait"></i> Dep Wait</span>
+            <span><i class="swatch start"></i> Startup / Probe</span>
+          </div>
+        </div>
+        <div id="waterfall-container" class="waterfall-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
