@@ -63,7 +63,7 @@ func (s *Server) Start() error {
 		conn, dialErr := net.DialTimeout("unix", s.socketPath, 150*time.Millisecond)
 		if dialErr == nil {
 			conn.Close()
-			return fmt.Errorf("another devrun instance is already running for this config (%s)", s.socketPath)
+			return fmt.Errorf("another devrun instance is already running for this config (%s)\nHint: run 'devrun ls' to see running instances, 'devrun attach' to connect, or 'devrun down' to stop it", s.socketPath)
 		}
 		_ = os.Remove(s.socketPath)
 	}

@@ -114,13 +114,14 @@ auto_start = false # stays stopped on `devrun up`; start anytime with `s` in TUI
 |---|---|
 | `devrun up` | Start processes with interactive TUI (`--no-tui`, `-d/--detach`, `--web`, `--web-port 7777`) |
 | `devrun attach` | Attach the interactive TUI to a running background daemon |
+| `devrun ls` (`list`) | List all currently running `devrun` instances on this machine (`--json`) |
 | `devrun ps [--json]` | Show process status, PID, detected ports, CPU%, RAM, uptime, restarts |
 | `devrun logs [proc]` | Fetch or stream logs (`--follow`, `-n/--tail`, `--level`, `--grep`, `--json`) |
 | `devrun start <proc>` | Start a stopped process |
 | `devrun stop <proc>` | Stop a running process |
 | `devrun restart [proc]` | Restart a process (or `--all`) |
 | `devrun timeline [--json]` | Display the startup waterfall timeline |
-| `devrun down` | Gracefully stop the running daemon and all child processes |
+| `devrun down [--all]` | Gracefully stop the running daemon (`--all` stops every running instance) |
 | `devrun mcp` | Run the MCP server over stdio for AI coding agents |
 | `devrun config [-g]` | Edit project or global (`-g`) `devrun.toml` in `$EDITOR` with auto-validation (`edit`, `path`, `show`, `init`) |
 | `devrun init [--force]` | Create a `devrun.toml` (inherits global `~/.config/devrun/devrun.toml` by default; pass `--no-global` for built-in template) |

@@ -35,6 +35,7 @@ func newRootCmd() *cobra.Command {
 	cmd.AddCommand(
 		newUpCmd(),
 		newDownCmd(),
+		newListCmd(),
 		newAttachCmd(),
 		newPsCmd(),
 		newLogsCmd(),

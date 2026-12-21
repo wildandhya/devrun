@@ -238,10 +238,27 @@ func newRestartCmd() *cobra.Command {
 }
 
 func newDownCmd() *cobra.Command {
-	return &cobra.Command{
+	var all bool
+
+	cmd := &cobra.Command{
 		Use:   "down",
 		Short: "Gracefully stop the running devrun daemon and all its processes",
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if all {
+				instances := api.ListInstances()
+				if len(instances) == 0 {
+					fmt.Println("No running devrun instances found.")
+					return nil
+				}
+				for _, inst := range instances {
+					if err := api.NewClient(inst.SocketPath).Shutdown(); err != nil {
+						fmt.Fprintf(os.Stderr, "⚠ failed to stop %s (pid %d): %v\n", inst.Project, inst.PID, err)
+					} else {
+						fmt.Printf("✓ stopped %s (pid %d)\n", inst.Project, inst.PID)
+					}
+				}
+				return nil
+			}
 			if err := apiClient().Shutdown(); err != nil {
 				return err
 			}
@@ -249,6 +266,50 @@ func newDownCmd() *cobra.Command {
 			return nil
 		},
 	}
+
+	cmd.Flags().BoolVar(&all, "all", false, "Stop all running devrun instances on this machine")
+	return cmd
+}
+
+func newListCmd() *cobra.Command {
+	var asJSON bool
+
+	cmd := &cobra.Command{
+		Use:     "list",
+		Aliases: []string{"ls", "instances"},
+		Short:   "List all currently running devrun instances on this machine",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			instances := api.ListInstances()
+			if asJSON {
+				enc := json.NewEncoder(os.Stdout)
+				enc.SetIndent("", "  ")
+				return enc.Encode(instances)
+			}
+			if len(instances) == 0 {
+				fmt.Println("No running devrun instances found.")
+				return nil
+			}
+
+			w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+			fmt.Fprintln(w, "PROJECT\tPID\tPROCESSES\tUPTIME\tCONFIG")
+			for _, inst := range instances {
+				uptime := "-"
+				if !inst.StartedAt.IsZero() {
+					uptime = time.Since(inst.StartedAt).Round(time.Second).String()
+				}
+				procSummary := fmt.Sprintf("%d ready / %d total", inst.ReadyProcs, inst.TotalProcs)
+				if inst.FailedProcs > 0 {
+					procSummary += fmt.Sprintf(" (%d fail)", inst.FailedProcs)
+				}
+				fmt.Fprintf(w, "%s\t%d\t%s\t%s\t%s\n",
+					inst.Project, inst.PID, procSummary, uptime, inst.ConfigPath)
+			}
+			return w.Flush()
+		},
+	}
+
+	cmd.Flags().BoolVar(&asJSON, "json", false, "Output running instances as JSON")
+	return cmd
 }
 
 func newTimelineCmd() *cobra.Command {
