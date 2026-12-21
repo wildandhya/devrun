@@ -97,7 +97,7 @@ func DefaultTheme() Theme {
 		Foreground(t.Accent)
 
 	t.SelectedRow = lipgloss.NewStyle().
-		Background(t.AccentSoft).
+		Background(lipgloss.Color("#3d59a1")).
 		Foreground(lipgloss.Color("#ffffff")).
 		Bold(true)
 
@@ -130,25 +130,35 @@ func DefaultTheme() Theme {
 }
 
 func (t Theme) StatusIcon(status engine.ProcessStatus) string {
+	sym, col := t.statusGlyph(status)
+	return lipgloss.NewStyle().Foreground(col).Render(sym)
+}
+
+func (t Theme) StatusIconOnBg(status engine.ProcessStatus, bg lipgloss.Color) string {
+	sym, col := t.statusGlyph(status)
+	return lipgloss.NewStyle().Foreground(col).Background(bg).Bold(true).Render(sym)
+}
+
+func (t Theme) statusGlyph(status engine.ProcessStatus) (string, lipgloss.Color) {
 	switch status {
 	case engine.StatusReady:
-		return lipgloss.NewStyle().Foreground(t.Green).Render("●")
+		return "●", t.Green
 	case engine.StatusRunning:
-		return lipgloss.NewStyle().Foreground(t.Cyan).Render("◉")
+		return "◉", t.Cyan
 	case engine.StatusStarting:
-		return lipgloss.NewStyle().Foreground(t.Yellow).Render("◐")
+		return "◐", t.Yellow
 	case engine.StatusWaiting, engine.StatusPending:
-		return lipgloss.NewStyle().Foreground(t.Muted).Render("◌")
+		return "◌", t.Muted
 	case engine.StatusCompleted:
-		return lipgloss.NewStyle().Foreground(t.Cyan).Render("✓")
+		return "✓", t.Cyan
 	case engine.StatusFailed:
-		return lipgloss.NewStyle().Foreground(t.Red).Render("✕")
+		return "✕", t.Red
 	case engine.StatusStopping:
-		return lipgloss.NewStyle().Foreground(t.Orange).Render("◑")
+		return "◑", t.Orange
 	case engine.StatusDisabled:
-		return lipgloss.NewStyle().Foreground(t.Muted).Render("–")
+		return "–", t.Muted
 	default:
-		return lipgloss.NewStyle().Foreground(t.Muted).Render("○")
+		return "○", t.Muted
 	}
 }
 

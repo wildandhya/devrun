@@ -21,46 +21,79 @@ func renderSidebar(theme Theme, snaps []engine.ProcessSnapshot, selected int, pi
 		listH = innerH - 4
 	}
 
-	var lines []string
-	title := theme.PaneTitle.Render("PROCESSES")
-	lines = append(lines, title)
-	lines = append(lines, lipgloss.NewStyle().Foreground(theme.Border).Render(strings.Repeat("─", innerW)))
+	headerLines := []string{
+		theme.PaneTitle.Render("PROCESSES"),
+		lipgloss.NewStyle().Foreground(theme.Border).Render(strings.Repeat("─", innerW)),
+	}
 
+	selBg := lipgloss.Color("#3d59a1")
+	selTextStyle := lipgloss.NewStyle().Background(selBg).Foreground(lipgloss.Color("#ffffff")).Bold(true)
+	selMetaStyle := lipgloss.NewStyle().Background(selBg).Foreground(lipgloss.Color("#c0caf5"))
+	selArrow := lipgloss.NewStyle().Background(selBg).Foreground(theme.Cyan).Bold(true).Render("▸ ")
+	selSpace := lipgloss.NewStyle().Background(selBg).Render(" ")
+
+	var itemLines []string
+	selectedLineIdx := 0
 	lastGroup := ""
 	for i, s := range snaps {
 		if s.Group != lastGroup {
 			if lastGroup != "" {
-				lines = append(lines, "")
+				itemLines = append(itemLines, "")
 			}
-			lines = append(lines, theme.GroupHeader.Render(strings.ToUpper(s.Group)))
+			itemLines = append(itemLines, theme.GroupHeader.Render(strings.ToUpper(s.Group)))
 			lastGroup = s.Group
 		}
 
-		icon := theme.StatusIcon(s.Status)
 		name := s.Name
 		if pinned != "" && s.Name == pinned {
 			name += " *"
 		}
 
 		rightMeta := formatProcessMeta(s)
-		availName := max(innerW-lipgloss.Width(rightMeta)-4, 6)
+		// Reserve 4 cols for "▸ ● " (or "  ● ") + 1 col gap.
+		availName := max(innerW-lipgloss.Width(rightMeta)-5, 6)
 		if len(name) > availName {
 			name = name[:availName-1] + "…"
 		}
 
-		gap := max(innerW-2-lipgloss.Width(name)-lipgloss.Width(rightMeta), 1)
-		rowText := fmt.Sprintf("%s %s%s%s", icon, name, strings.Repeat(" ", gap), rightMeta)
+		gap := max(innerW-4-lipgloss.Width(name)-lipgloss.Width(rightMeta), 1)
 
 		if i == selected {
-			lines = append(lines, theme.SelectedRow.Width(innerW).Render(rowText))
+			selectedLineIdx = len(itemLines)
+			icon := theme.StatusIconOnBg(s.Status, selBg)
+			row := selArrow +
+				icon +
+				selSpace +
+				selTextStyle.Render(name) +
+				selTextStyle.Render(strings.Repeat(" ", gap)) +
+				selMetaStyle.Render(rightMeta)
+			// Pad to full innerW with solid selection background.
+			if pad := innerW - lipgloss.Width(row); pad > 0 {
+				row += selTextStyle.Render(strings.Repeat(" ", pad))
+			}
+			itemLines = append(itemLines, row)
 		} else {
-			lines = append(lines, theme.NormalRow.Width(innerW).Render(rowText))
+			icon := theme.StatusIcon(s.Status)
+			metaStyled := lipgloss.NewStyle().Foreground(theme.Muted).Render(rightMeta)
+			row := fmt.Sprintf("  %s %s%s%s", icon, theme.NormalRow.Render(name), strings.Repeat(" ", gap), metaStyled)
+			itemLines = append(itemLines, row)
 		}
 	}
 
-	if len(lines) > listH {
-		lines = lines[:listH]
+	// Keep the selected process scrolled into view if the list exceeds available height.
+	availListLines := max(listH-len(headerLines), 1)
+	if len(itemLines) > availListLines {
+		start := 0
+		if selectedLineIdx >= availListLines {
+			start = selectedLineIdx - availListLines + 1
+		}
+		if start+availListLines > len(itemLines) {
+			start = max(len(itemLines)-availListLines, 0)
+		}
+		itemLines = itemLines[start : start+availListLines]
 	}
+
+	lines := append(headerLines, itemLines...)
 
 	if showTelemetry {
 		for len(lines) < listH {
