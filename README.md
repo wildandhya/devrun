@@ -1,6 +1,6 @@
 # devrun
 
-**`devrun`** is a fast, single-binary local process orchestrator written in Go — built as a modern, developer-friendly evolution of `process-compose`.
+**`devrun`** is a fast, single-binary local process orchestrator written in Go — built as a modern, developer-friendly.
 
 ![devrun TUI Demo](./demo.png)
 
