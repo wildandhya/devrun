@@ -2,6 +2,8 @@
 
 **`devrun`** is a fast, single-binary local process orchestrator written in Go — built as a modern, developer-friendly evolution of `process-compose`.
 
+![devrun TUI Demo](./demo.png)
+
 ## Highlights
 
 - **Clean `devrun.toml` Configuration** — Strongly-typed TOML (no YAML indentation traps), 5-layer `.env` precedence, `${VAR:-default}` expansion, and `devrun init` / `devrun validate`.
