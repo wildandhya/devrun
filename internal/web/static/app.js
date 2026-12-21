@@ -102,6 +102,7 @@
                 <span>${escHtml(p.name)}</span>
               </div>
               <div class="proc-actions">
+                <button class="icon-btn" data-act="start" data-proc="${escHtml(p.name)}" title="Start">▶</button>
                 <button class="icon-btn" data-act="restart" data-proc="${escHtml(p.name)}" title="Restart">↻</button>
                 <button class="icon-btn" data-act="stop" data-proc="${escHtml(p.name)}" title="Stop">■</button>
               </div>

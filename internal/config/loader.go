@@ -107,6 +107,10 @@ func mergeGlobalDefaults(dst, global *Config) {
 	if len(dst.Project.EnvFiles) == 0 && len(global.Project.EnvFiles) > 0 {
 		dst.Project.EnvFiles = append([]string(nil), global.Project.EnvFiles...)
 	}
+	if dst.Project.AutoStart == nil && global.Project.AutoStart != nil {
+		v := *global.Project.AutoStart
+		dst.Project.AutoStart = &v
+	}
 	if len(global.Env) > 0 {
 		if dst.Env == nil {
 			dst.Env = make(map[string]string, len(global.Env))

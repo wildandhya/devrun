@@ -14,15 +14,21 @@
 
 ## Installation
 
-### From Source (Global)
+### Quick Install (`curl`)
 ```bash
-make install
-# or directly:
-go install ./cmd/devrun
+curl -fsSL https://raw.githubusercontent.com/wildandhya/devrun/main/install.sh | sh
+```
+*(Installs to `~/.local/bin/devrun` by default. Override with `DEVRUN_INSTALL_DIR=/usr/local/bin` or pin a version with `DEVRUN_VERSION=v0.3.0`.)*
+
+### With Go
+```bash
+go install github.com/wildandhya/devrun/cmd/devrun@latest
 ```
 
-### Local Build
+### From Local Source
 ```bash
+make install
+# or local binary only:
 make build
 ./bin/devrun --version
 ```
@@ -52,6 +58,8 @@ devrun up --web -f devrun.example.toml
 name = "my-app"
 env_files = [".env", ".env.local"]
 shutdown_timeout = "5s"
+# Set auto_start = false to keep all processes off by default until started manually (s / ▶ / devrun start)
+# auto_start = false
 
 [env]
 LOG_LEVEL = "debug"
@@ -80,7 +88,23 @@ restart = "on_failure"
 
 [processes.web.ready]
 log_regex = "Local:\\s+http://localhost:\\d+"
+
+[processes.storybook]
+group = "tools"
+command = "npm run storybook"
+auto_start = false # stays stopped on `devrun up`; start anytime with `s` in TUI, `▶` in Web UI, or `devrun start storybook`
 ```
+
+### Default-Off Processes (`auto_start`)
+
+- Set `auto_start = false` under `[processes.<name>]` to keep a specific process stopped on `devrun up` until you start it manually (`s` in TUI, `▶` in Web UI, or `devrun start <name>`).
+- Set `auto_start = false` under `[project]` to make **all** processes default-off, and selectively opt in with `auto_start = true` on individual processes.
+
+### Global Config (`~/.config/devrun/devrun.toml`)
+
+- Run `devrun config -g` to create and edit your global default config (auto-validated on save).
+- `devrun init` automatically inherits from `~/.config/devrun/devrun.toml` when present (use `--no-global` for the built-in template).
+- Running `devrun up` or `devrun validate` in a directory without a local `devrun.toml` automatically falls back to your global config.
 
 ## CLI Commands
 

@@ -60,6 +60,7 @@ type ProjectConfig struct {
 	ShutdownTimeout Duration `toml:"shutdown_timeout"`
 	LogBufferLines  int      `toml:"log_buffer_lines"`
 	Shell           []string `toml:"shell"`
+	AutoStart       *bool    `toml:"auto_start"`
 }
 
 // ProcessConfig defines a single managed process.
@@ -75,6 +76,7 @@ type ProcessConfig struct {
 	Restart         RestartPolicy           `toml:"restart"`
 	Backoff         Duration                `toml:"backoff"`
 	MaxRestarts     int                     `toml:"max_restarts"`
+	AutoStart       *bool                   `toml:"auto_start"`
 	Disabled        bool                    `toml:"disabled"`
 	Ready           *ProbeConfig            `toml:"ready"`
 	Liveness        *ProbeConfig            `toml:"liveness"`
@@ -104,4 +106,19 @@ func (c *Config) EffectiveShutdownTimeout(p *ProcessConfig) time.Duration {
 		return c.Project.ShutdownTimeout.Duration
 	}
 	return 5 * time.Second
+}
+
+// ShouldAutoStart reports whether p should start automatically on `devrun up`.
+// Precedence: disabled -> false, process.auto_start -> project.auto_start -> true.
+func (c *Config) ShouldAutoStart(p *ProcessConfig) bool {
+	if p == nil || p.Disabled {
+		return false
+	}
+	if p.AutoStart != nil {
+		return *p.AutoStart
+	}
+	if c.Project.AutoStart != nil {
+		return *c.Project.AutoStart
+	}
+	return true
 }

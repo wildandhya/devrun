@@ -657,9 +657,9 @@ func (m *model) renderSingleLogPane(title string, entries []engine.LogEntry, sho
 }
 
 func (m *model) renderFooter() string {
-	hints := "↑/↓ nav · / search · 0-4 lvl · a all · v split · W waterfall · p json · r restart · x stop · q quit"
+	hints := "↑/↓ nav · s start · x stop · r restart · / search · a all · v split · W waterfall · p json · ? help · q quit"
 	if m.ctrl.IsRemote() {
-		hints = "↑/↓ nav · / search · 0-4 lvl · a all · v split · W waterfall · p json · r restart · q detach"
+		hints = "↑/↓ nav · s start · x stop · r restart · / search · a all · v split · W waterfall · ? help · q detach"
 	}
 	if m.toastText != "" {
 		toast := m.theme.Toast.Render(m.toastText)

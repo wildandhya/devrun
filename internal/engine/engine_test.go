@@ -233,3 +233,69 @@ restart = "no"
 		t.Fatalf("unexpected timeline: %+v", tl)
 	}
 }
+
+func TestAutoStartDefaultOffAndManualStart(t *testing.T) {
+	dir := t.TempDir()
+	tomlContent := `
+[project]
+name = "autostart-test"
+auto_start = false
+
+[processes.on]
+command = "echo auto_on"
+auto_start = true
+restart = "no"
+
+[processes.off]
+command = "echo manual_only"
+restart = "no"
+`
+	cfgPath := filepath.Join(dir, "devrun.toml")
+	if err := os.WriteFile(cfgPath, []byte(tomlContent), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(cfgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mgr, err := NewManager(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer mgr.StopAll()
+
+	mgr.StartAll()
+
+	// Wait for "on" to complete while "off" remains stopped.
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		sOn, _ := mgr.Snapshot("on")
+		if sOn.Status == StatusCompleted {
+			break
+		}
+		time.Sleep(30 * time.Millisecond)
+	}
+
+	sOn, _ := mgr.Snapshot("on")
+	sOff, _ := mgr.Snapshot("off")
+	if sOn.Status != StatusCompleted {
+		t.Fatalf("expected 'on' to complete, got %s", sOn.Status)
+	}
+	if sOff.Status != StatusStopped {
+		t.Fatalf("expected 'off' to remain stopped, got %s", sOff.Status)
+	}
+
+	// Manually start "off" and verify it runs to completion.
+	if err := mgr.StartProcess("off"); err != nil {
+		t.Fatalf("StartProcess(off) failed: %v", err)
+	}
+	deadline = time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		sOff, _ = mgr.Snapshot("off")
+		if sOff.Status == StatusCompleted {
+			return
+		}
+		time.Sleep(30 * time.Millisecond)
+	}
+	t.Fatalf("expected manually started 'off' to complete, got %s", sOff.Status)
+}

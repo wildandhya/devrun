@@ -44,7 +44,11 @@ func newValidateCmd() *cobra.Command {
 				if len(deps) > 0 {
 					depStr = strings.Join(deps, ", ")
 				}
-				fmt.Printf("  - %-14s [group=%s, restart=%s, depends_on=%s]\n", name, proc.Group, proc.Restart, depStr)
+				autoStr := ""
+				if !cfg.ShouldAutoStart(proc) {
+					autoStr = ", auto_start=false"
+				}
+				fmt.Printf("  - %-14s [group=%s, restart=%s%s, depends_on=%s]\n", name, proc.Group, proc.Restart, autoStr, depStr)
 			}
 			return nil
 		},

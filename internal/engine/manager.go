@@ -76,6 +76,8 @@ func NewManager(cfg *config.Config) (*Manager, error) {
 		status := StatusPending
 		if pcfg.Disabled {
 			status = StatusDisabled
+		} else if !cfg.ShouldAutoStart(pcfg) {
+			status = StatusStopped
 		}
 		m.procs[name] = &managedProc{
 			cfg:  pcfg,
@@ -157,7 +159,7 @@ func (m *Manager) StartAll() {
 
 	for _, name := range m.dag.Order {
 		mp := m.procs[name]
-		if mp.cfg.Disabled {
+		if !m.cfg.ShouldAutoStart(mp.cfg) {
 			continue
 		}
 		m.launchProcess(mp, true)
@@ -256,12 +258,12 @@ func (m *Manager) RestartProcess(name string) error {
 	return m.StartProcess(name)
 }
 
-// RestartAll restarts every enabled process in DAG order.
+// RestartAll restarts every auto-start enabled process in DAG order.
 func (m *Manager) RestartAll() {
 	var wg sync.WaitGroup
 	for _, name := range m.dag.Order {
 		mp := m.procs[name]
-		if mp.cfg.Disabled {
+		if !m.cfg.ShouldAutoStart(mp.cfg) {
 			continue
 		}
 		wg.Add(1)
